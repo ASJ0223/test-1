@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Performance Marketing KPI & Decision Dashboard</title>
+    <!-- Chart.js & ApexCharts for rich visualization -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+    <!-- Google Fonts & Font Awesome Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Pretendard:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            /* Palette: White main with Soft Vibrant Pink, Deep Pink, and Gold accents */
+            --bg-main: #f8fafc;
+            --card-bg: #ffffff;
+            --text-primary: #0f172a;
+            --text-secondary: #64748b;
+            --text-muted: #94a3b8;
+            
+            --pink-soft: #ff6584;     /* Bright/Soft vibrant pink */
+            --pink-deep: #e60067;     /* Deep bold pink */
+            --pink-light: #fff0f5;    /* Soft pink background tint */
+            --gold-accent: #d97706;   /* Rich Gold */
+            --gold-light: #fef3c7;   /* Soft Gold background tint */
+            --blue-subtle: #3b82f6;   /* Subtle blue accent for Google */
+            --border-color: #f1f5f9;
+            --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.04);
+            --shadow-md: 0 10px 25px -5px rgba(230, 0, 103, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.02);
+            --shadow-lg: 0 20px 30px -10px rgba(15, 23, 42, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Pretendard', 'Plus Jakarta Sans', -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            padding: 32px 24px;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .dashboard-container {
+            max-width: 1380px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 28px;
+        }
+
+        /* Top Header Navigation Bar */
+        header {
+            background: var(--card-bg);
+            padding: 24px 32px;
+            border-radius: 20px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-md);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 8px;
+            height: 100%;
+            background: linear-gradient(180deg, var(--pink-deep), var(--pink-soft));
+        }
+
+        .header-title-area {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .header-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, var(--pink-light), #ffe4e6);
+            color: var(--pink-deep);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .header-text h1 {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            letter-spacing: -0.02em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .header-text h1 .en-tag {
+            font-size: 0.8rem;
+            padding: 3px 10px;
+            background: rgba(230, 0, 103, 0.08);
+            color: var(--pink-deep);
+            border-radius: 20px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .header-text p {
+            font-size: 0.92rem;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .grade-badge {
+            background: linear-gradient(135deg, #fbbf24, var(--gold-accent));
+            color: #ffffff;
+            padding: 10px 22px;
+            border-radius: 16px;
+            font-weight: 800;
+            font-size: 1.15rem;
+            box-shadow: 0 6px 18px rgba(217, 119, 6, 0.25);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Metric Highlights Cards Grid */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 24px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-sm);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .card:hover {
+            box-shadow: var(--shadow-md);
+            transform: translateY(-2px);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 16px;
+        }
+
+        .card-title-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card-title {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .card-en-sub {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .card-icon-wrap {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+        }
+
+        .kpi-val {
+            font-size: 2.1rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            margin-bottom: 8px;
+            line-height: 1.1;
+        }
+
+        .kpi-foot {
+            font-size: 0.83rem;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .badge-pill {
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        .badge-alert { background: #fef2f2; color: #ef4444; }
+        .badge-success { background: #f0fdf4; color: #16a34a; }
+        .badge-gold { background: var(--gold-light); color: var(--gold-accent); }
+
+        /* Multi-column Grid Layouts */
+        .grid-2col {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 24px;
+        }
+
+        .grid-3col {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1.2fr;
+            gap: 24px;
+        }
+
+        .section-heading {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .section-heading .en-title {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            margin-left: 8px;
+        }
+
+        /* Chart Wrappers */
+        .chart-box {
+            position: relative;
+            width: 100%;
+            height: 280px;
+        }
+
+        /* Budget Custom Table / Visual Rows */
+        .budget-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            margin-top: 10px;
+        }
+
+        .budget-item {
+            background: var(--bg-main);
+            padding: 14px 18px;
+            border-radius: 14px;
+            border: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .channel-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .channel-logo {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1rem;
+        }
+
+        .channel-meta {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .channel-name {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .channel-desc {
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+        }
+
+        .channel-val {
+            text-align: right;
+        }
+
+        .channel-amount {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: var(--text-primary);
+        }
+
+        .channel-share {
+            font-size: 0.78rem;
+            color: var(--pink-deep);
+            font-weight: 700;
+        }
+
+        /* Paradigm Shift Highlight Box */
+        .paradigm-shift-card {
+            background: linear-gradient(135deg, #fff5f8 0%, #fff 100%);
+            border: 1px solid #fecdd3;
+            border-radius: 16px;
+            padding: 20px;
+            margin-top: 10px;
+        }
+
+        .shift-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--pink-deep);
+            text-transform: uppercase;
+            margin-bottom: 12px;
+        }
+
+        .shift-flow {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .shift-node {
+            flex: 1;
+            padding: 12px 14px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            line-height: 1.4;
+        }
+
+        .shift-from {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            color: var(--text-secondary);
+            text-decoration: line-through;
+        }
+
+        .shift-to {
+            background: var(--pink-deep);
+            color: #ffffff;
+            font-weight: 700;
+            box-shadow: 0 4px 12px rgba(230, 0, 103, 0.2);
+        }
+
+        .shift-icon {
+            color: var(--pink-deep);
+            font-size: 1.2rem;
+        }
+
+        /* Decision Log Flowchart/Timeline */
+        .decision-timeline {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            position: relative;
+        }
+
+        .timeline-step {
+            display: flex;
+            gap: 16px;
+            align-items: flex-start;
+        }
+
+        .step-num {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--pink-light);
+            color: var(--pink-deep);
+            font-weight: 800;
+            font-size: 0.88rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            border: 1px solid #fecdd3;
+        }
+
+        .step-content {
+            background: var(--bg-main);
+            padding: 14px 18px;
+            border-radius: 14px;
+            border: 1px solid var(--border-color);
+            flex: 1;
+        }
+
+        .step-title {
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .step-title span {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .step-desc {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        @media (max-width: 1024px) {
+            .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+            .grid-2col, .grid-3col { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="dashboard-container">
+
+    <!-- Header -->
+    <header>
+        <div class="header-title-area">
+            <div class="header-icon">
+                <i class="fa-solid fa-chart-line"></i>
+            </div>
+            <div class="header-text">
+                <h1>퍼포먼스 마케팅 의사결정 대시보드 <span class="en-tag">Performance Marketing</span></h1>
+                <p>광고비 전환 효율(CPA) 개선 및 조직 이직률(Turnover Rate) 안정을 위한 데이터 대시보드</p>
+            </div>
+        </div>
+        <div class="header-right">
+            <div class="grade-badge">
+                <i class="fa-solid fa-trophy"></i>
+                <span>EVALUATION : S</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Key Metrics Grid -->
+    <div class="metrics-grid">
+        <!-- Metric 1 -->
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title-group">
+                    <span class="card-title">현재 CPA 현황</span>
+                    <span class="card-en-sub">Current Cost Per Acq.</span>
+                </div>
+                <div class="card-icon-wrap" style="background: #fef2f2; color: #ef4444;">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                </div>
+            </div>
+            <div class="kpi-val" style="color: #ef4444;">42,000<span style="font-size: 1.2rem; font-weight: 600;">원</span></div>
+            <div class="kpi-foot">
+                <span class="badge-pill badge-alert">+68% 초과</span>
+                <span>목표 25,000원 대비 비효율</span>
+            </div>
+        </div>
+
+        <!-- Metric 2 -->
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title-group">
+                    <span class="card-title">예상 개선 CPA</span>
+                    <span class="card-en-sub">Target Projected CPA</span>
+                </div>
+                <div class="card-icon-wrap" style="background: var(--pink-light); color: var(--pink-deep);">
+                    <i class="fa-solid fa-bullseye"></i>
+                </div>
+            </div>
+            <div class="kpi-val" style="color: var(--pink-deep);">29,674<span style="font-size: 1.2rem; font-weight: 600;">원</span></div>
+            <div class="kpi-foot">
+                <span class="badge-pill" style="background: var(--pink-light); color: var(--pink-deep);">-29.3% 감축</span>
+                <span>예산 재배분 적용 시</span>
+            </div>
+        </div>
+
+        <!-- Metric 3 -->
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title-group">
+                    <span class="card-title">예상 획득 고객 수</span>
+                    <span class="card-en-sub">Estimated Conversions</span>
+                </div>
+                <div class="card-icon-wrap" style="background: var(--gold-light); color: var(--gold-accent);">
+                    <i class="fa-solid fa-users"></i>
+                </div>
+            </div>
+            <div class="kpi-val" style="color: var(--gold-accent);">1,011<span style="font-size: 1.2rem; font-weight: 600;">명</span></div>
+            <div class="kpi-foot">
+                <span class="badge-pill badge-gold">최적화 달성</span>
+                <span>총 예산 3,000만 원 기준</span>
+            </div>
+        </div>
+
+        <!-- Metric 4 -->
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title-group">
+                    <span class="card-title">최종 목표 이직률</span>
+                    <span class="card-en-sub">Target Turnover Rate</span>
+                </div>
+                <div class="card-icon-wrap" style="background: #f0fdf4; color: #16a34a;">
+                    <i class="fa-solid fa-user-check"></i>
+                </div>
+            </div>
+            <div class="kpi-val" style="color: #16a34a;">18<span style="font-size: 1.2rem; font-weight: 600;">% 이내</span></div>
+            <div class="kpi-foot">
+                <span class="badge-pill badge-success">조직 안정화</span>
+                <span>데이터 기반 개선 반영</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Section 1: Charts Section -->
+    <div class="grid-2col">
+        <!-- Main Chart: CPA & Turnover Dual Axis Analysis -->
+        <div class="card">
+            <div class="section-heading">
+                <div>
+                    <span>CPA 및 이직률 개선 목표 시각화</span>
+                    <span class="en-title">CPA & Turnover Trend Analysis</span>
+                </div>
+            </div>
+            <div class="chart-box">
+                <canvas id="mainKpiChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Secondary Chart: Channel Efficiency Radar/Bar Chart -->
+        <div class="card">
+            <div class="section-heading">
+                <div>
+                    <span>채널별 효율성 평가 (CTR / CVR)</span>
+                    <span class="en-title">Channel Efficiency Comparison</span>
+                </div>
+            </div>
+            <div class="chart-box">
+                <div id="channelRadarChart"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Section 2: Budget Allocation & Paradigm Shift & Decision Log -->
+    <div class="grid-3col">
+        
+        <!-- Column 1: Budget Allocation Visuals -->
+        <div class="card">
+            <div class="section-heading">
+                <div>
+                    <span>[예산 배분안]</span>
+                    <span class="en-title">Budget Allocation</span>
+                </div>
+            </div>
+            
+            <div class="chart-box" style="height: 180px; margin-bottom: 12px;">
+                <canvas id="budgetDonutChart"></canvas>
+            </div>
+
+            <div class="budget-list">
+                <div class="budget-item">
+                    <div class="channel-info">
+                        <div class="channel-logo" style="background: #4285F4;"><i class="fa-brands fa-google"></i></div>
+                        <div class="channel-meta">
+                            <span class="channel-name">Google Ads</span>
+                            <span class="channel-desc">CVR · CTR 최고 효율 / 예산 증액</span>
+                        </div>
+                    </div>
+                    <div class="channel-val">
+                        <div class="channel-amount">1,500만 원</div>
+                        <div class="channel-share">50.0%</div>
+                    </div>
+                </div>
+
+                <div class="budget-item">
+                    <div class="channel-info">
+                        <div class="channel-logo" style="background: var(--pink-soft);"><i class="fa-brands fa-meta"></i></div>
+                        <div class="channel-meta">
+                            <span class="channel-name">Meta Ads</span>
+                            <span class="channel-desc">비중 조정 및 효율화</span>
+                        </div>
+                    </div>
+                    <div class="channel-val">
+                        <div class="channel-amount">1,000만 원</div>
+                        <div class="channel-share" style="color: var(--pink-soft);">33.3%</div>
+                    </div>
+                </div>
+
+                <div class="budget-item">
+                    <div class="channel-info">
+                        <div class="channel-logo" style="background: #000000;"><i class="fa-brands fa-tiktok"></i></div>
+                        <div class="channel-meta">
+                            <span class="channel-name">TikTok Ads</span>
+                            <span class="channel-desc">위약금 방지용 최소 유지</span>
+                        </div>
+                    </div>
+                    <div class="channel-val">
+                        <div class="channel-amount">500만 원</div>
+                        <div class="channel-share" style="color: var(--text-muted);">16.7%</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Column 2: Paradigm Shift (Thought Process Change) -->
+        <div class="card">
+            <div class="section-heading">
+                <div>
+                    <span>[생각의 변화]</span>
+                    <span class="en-title">Paradigm Shift</span>
+                </div>
+            </div>
+            
+            <p style="font-size: 0.88rem; color: var(--text-secondary); line-height: 1.6; margin-bottom: 16px;">
+                초기 문제 접근 시 원인을 단순 채널 비중에 두었으나, 데이터 심층 분석을 통해 핵심 원인이 소재와 메시지에 있음을 발견했습니다.
+            </p>
+
+            <div class="paradigm-shift-card">
+                <div class="shift-header">
+                    <i class="fa-solid fa-lightbulb"></i>
+                    <span>Insight Transformation</span>
+                </div>
+                
+                <div style="display: flex; flex-direction: column; gap: 12px;">
+                    <div style="font-size: 0.8rem; font-weight: 700; color: var(--text-muted);">INITIAL HYPOTHESIS</div>
+                    <div class="shift-node shift-from">
+                        <i class="fa-solid fa-xmark" style="margin-right: 6px; color: #ef4444;"></i>
+                        채널별 예산 배분 비중의 비효율에 있다
+                    </div>
+                    
+                    <div style="text-align: center;" class="shift-icon">
+                        <i class="fa-solid fa-arrow-down-long"></i>
+                    </div>
+
+                    <div style="font-size: 0.8rem; font-weight: 700; color: var(--pink-deep);">CORE REASON FOUND</div>
+                    <div class="shift-node shift-to">
+                        <i class="fa-solid fa-check" style="margin-right: 6px;"></i>
+                        광고 소재(크리에이티브)의 메시지·비주얼 미스매치에 있다
+                    </div>
+                </div>
+            </div>
+
+            <div style="margin-top: 20px; padding: 14px; background: var(--gold-light); border-radius: 12px; border: 1px solid #fde68a;">
+                <div style="font-size: 0.82rem; font-weight: 700; color: var(--gold-accent); margin-bottom: 4px;">
+                    <i class="fa-solid fa-crown"></i> 게임 평가 (Performance Grade)
+                </div>
+                <div style="font-size: 0.88rem; color: #92400e; font-weight: 600;">
+                    탁월한 원인 분석 및 최적화 수립으로 <b>'등급 S'</b> 획득
+                </div>
+            </div>
+        </div>
+
+        <!-- Column 3: Decision Log & Action Items -->
+        <div class="card">
+            <div class="section-heading">
+                <div>
+                    <span>[의사결정 로그 & 최종 목표]</span>
+                    <span class="en-title">Decision Log & Strategy</span>
+                </div>
+            </div>
+
+            <div class="decision-timeline">
+                <div class="timeline-step">
+                    <div class="step-num">01</div>
+                    <div class="step-content">
+                        <div class="step-title">
+                            문제 발견 (Problem Definition)
+                            <span>CPA 42,000원</span>
+                        </div>
+                        <div class="step-desc">
+                            광고비 대비 전환 효율 지표 초과 (목표 CPA 25,000원 이내 대비 +68% 비효율 발생)
+                        </div>
+                    </div>
+                </div>
+
+                <div class="timeline-step">
+                    <div class="step-num" style="background: var(--gold-light); color: var(--gold-accent); border-color: #fde68a;">02</div>
+                    <div class="step-content">
+                        <div class="step-title">
+                            의사결정 근거 (Rationales)
+                            <span>Analytics</span>
+                        </div>
+                        <div class="step-desc">
+                            Google의 CVR/CTR 효율이 우수하여 예산 증액, TikTok은 위약금 방지 최저 유지를 통한 전체 CPA 다운
+                        </div>
+                    </div>
+                </div>
+
+                <div class="timeline-step">
+                    <div class="step-num" style="background: #f0fdf4; color: #16a34a; border-color: #bbf7d0;">03</div>
+                    <div class="step-content">
+                        <div class="step-title">
+                            최종 반박 요약 & 최종 KPI
+                            <span>Turnover Rate</span>
+                        </div>
+                        <div class="step-desc">
+                            <b>"이직률과 관련된 데이터를 분석해 이직률을 낮추겠습니다"</b><br>
+                            최종 목표 KPI: 팀 이직률 <b>18% 이내</b>로 감소 달성
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+    // 1. Main Dual-Axis Chart (Chart.js)
+    const ctxMain = document.getElementById('mainKpiChart').getContext('2d');
+    new Chart(ctxMain, {
+        type: 'bar',
+        data: {
+            labels: ['초기 현황 (Baseline)', '목표 기준 (Target)', '개선 예측 (Projected)'],
+            datasets: [
+                {
+                    label: 'CPA (원)',
+                    data: [42000, 25000, 29674],
+                    backgroundColor: [
+                        'rgba(239, 68, 68, 0.85)',
+                        'rgba(217, 119, 6, 0.85)',
+                        'rgba(230, 0, 103, 0.85)'
+                    ],
+                    borderRadius: 8,
+                    barThickness: 40,
+                    yAxisID: 'y'
+                },
+                {
+                    label: '이직률 (%)',
+                    data: [26, 18, 17.5],
+                    type: 'line',
+                    borderColor: '#d97706',
+                    backgroundColor: '#d97706',
+                    borderWidth: 3,
+                    pointRadius: 6,
+                    pointBackgroundColor: '#ffffff',
+                    pointBorderWidth: 3,
+                    tension: 0.3,
+                    yAxisID: 'y1'
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'top',
+                    labels: { font: { family: 'Pretendard', size: 12, weight: '600' }, color: '#475569' }
+                },
+                tooltip: {
+                    padding: 12,
+                    backgroundColor: '#0f172a',
+                    titleFont: { family: 'Pretendard', size: 13 },
+                    bodyFont: { family: 'Pretendard', size: 12 }
+                }
+            },
+            scales: {
+                x: {
+                    grid: { display: false },
+                    ticks: { font: { family: 'Pretendard', size: 11, weight: '600' }, color: '#64748b' }
+                },
+                y: {
+                    type: 'linear',
+                    position: 'left',
+                    title: { display: true, text: 'CPA (원)', color: '#e60067', font: { weight: 'bold' } },
+                    grid: { color: '#f1f5f9' },
+                    ticks: { font: { family: 'Pretendard', size: 11 }, color: '#64748b' }
+                },
+                y1: {
+                    type: 'linear',
+                    position: 'right',
+                    title: { display: true, text: '이직률 (%)', color: '#d97706', font: { weight: 'bold' } },
+                    min: 0,
+                    max: 35,
+                    grid: { drawOnChartArea: false },
+                    ticks: { font: { family: 'Pretendard', size: 11 }, color: '#64748b' }
+                }
+            }
+        }
+    });
+
+    // 2. ApexCharts Radar for Channel Efficiency
+    var optionsRadar = {
+        series: [{
+            name: 'CTR (클릭률)',
+            data: [85, 95, 40]
+        }, {
+            name: 'CVR (전환율)',
+            data: [70, 90, 30]
+        }, {
+            name: 'ROAS (효율)',
+            data: [65, 88, 35]
+        }],
+        chart: {
+            height: 250,
+            type: 'radar',
+            toolbar: { show: false },
+            fontFamily: 'Pretendard, sans-serif'
+        },
+        colors: ['#ff6584', '#3b82f6', '#d97706'],
+        stroke: { width: 2 },
+        fill: { opacity: 0.2 },
+        markers: { size: 4 },
+        xaxis: {
+            categories: ['Meta', 'Google', 'TikTok'],
+            labels: {
+                style: { colors: ['#64748b', '#64748b', '#64748b'], fontSize: '12px', fontWeight: 600 }
+            }
+        },
+        yaxis: { show: false }
+    };
+    var radarChart = new ApexCharts(document.querySelector("#channelRadarChart"), optionsRadar);
+    radarChart.render();
+
+    // 3. Donut Chart for Budget Allocation
+    const ctxDonut = document.getElementById('budgetDonutChart').getContext('2d');
+    new Chart(ctxDonut, {
+        type: 'doughnut',
+        data: {
+            labels: ['Google Ads', 'Meta Ads', 'TikTok Ads'],
+            datasets: [{
+                data: [1500, 1000, 500],
+                backgroundColor: ['#3b82f6', '#ff6584', '#0f172a'],
+                borderWidth: 4,
+                borderColor: '#ffffff'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '70%',
+            plugins: {
+                legend: { display: false }
+            }
+        }
+    });
+</script>
+
+</body>
+</html>
